@@ -1,0 +1,13 @@
+exp,item,label,qubits,bytes,tau_s,t_call_s,calls_budget,N_max,log2_N_max
+Q8c,statevector,E1 largest state vector,14,2.621e+05,,,,,
+Q8c,statevector,"one qubit per header bit, N=2^20",21,3.355e+07,,,,,
+Q8c,statevector,N=2^30,31,3.436e+10,,,,,
+Q8c,statevector,N=2^40,41,3.518e+13,,,,,
+Q8c,statevector,"IPv4 five-tuple, N=2^104",105,6.490e+32,,,,,
+Q8c,statevector,"IPv6 five-tuple, N=2^296",297,4.074e+90,,,,,
+Q8c,coherence,"transmon, T1 = 1.68 ms, 1 us per oracle call",,,0.00168,1e-06,1.680e+03,4.576e+06,22.1
+Q8c,coherence,"transmon, T1 = 1.68 ms, 10 us per oracle call",,,0.00168,1e-05,1.680e+02,4.576e+04,15.5
+Q8c,coherence,"trapped ion, 5500 s, 10 ms per oracle call",,,5500.0,0.01,5.500e+05,4.904e+11,38.8
+Q8c,coherence,"trapped ion, 5500 s, 100 ms per oracle call",,,5500.0,0.1,5.500e+04,4.904e+09,32.2
+Q8c,grover_calls_needed,"IPv4, N=2^104",,,,,3.537e+15,,104
+Q8c,grover_calls_needed,"IPv6, N=2^296",,,,,2.802e+44,,296

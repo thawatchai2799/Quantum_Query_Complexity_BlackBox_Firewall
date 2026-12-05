@@ -8,6 +8,7 @@ Outputs in figures/ (600 dpi PNG, plus a vector PDF of every figure):
   fig5_Q5_hidden_corner   Q5
   fig6_Q6_real_oracle     Q6 (needs results/Q6_real_policy_oracle.csv)
   fig7_Q7_recording       Q7 (needs results/Q7_recording_oracles.csv)
+  fig8_Q8_adversary       Q8 (needs results/Q8_adversary_checks.csv and results/Q8_algorithms.csv)
 All figures are drawn with matplotlib; no figure contains hand-edited elements.
 """
 import csv
@@ -179,7 +180,8 @@ fig, ax = plt.subplots(figsize=(WIDTH, 2.6))
 ms = sorted({r["m"] for r in q3})
 sub = [r for r in q3 if r["log2W"] == 32]
 ax.plot(ms, [r["classical_binsearch"] for r in sub], "o-", color=C_CLASSICAL, label="classical binary search, $m \\lceil \\log_{2} W \\rceil$")
-ax.plot(ms, [r["quantum_best_known"] for r in sub], "s-", color=C_QUANTUM, label="best known exact quantum algorithm, $\\approx 0.433\\, m \\log_{2} W$")
+ax.plot(ms, [r["quantum_best_known"] for r in sub], "s-", color=C_QUANTUM, label="best explicit exact quantum algorithm, $\\approx 0.390\\, m \\log_{2} W$")
+ax.plot(ms, [r["quantum_leading_order"] for r in sub], "--", color=C_QUANTUM, label="leading-order optimum $(m/\\pi) \\ln W$")
 ax.plot(ms, [r["quantum_lower_bound"] for r in sub], "^-", color=C_BOUND, label="quantum lower bound of Theorem 5 ($\\varepsilon = 1/3$)")
 ax.plot(ms, [math.sqrt(m * 32) for m in ms], ":", color=C_NEUTRAL, label="hypothetical $\\sqrt{m \\log_{2} W}$ (excluded for large $m$)")
 ax.set_xscale("log", base=2)
@@ -328,3 +330,45 @@ else:
     save(fig, "fig7_Q7_recording")
 
 print("all figures done")
+
+# =============================================================================== Fig 8: Q8
+adv_rows = read_csv("Q8_adversary_checks.csv")
+alg_rows = read_csv("Q8_algorithms.csv")
+if adv_rows is None or alg_rows is None:
+    print("results/Q8_*.csv missing - run run_q8.py (needs CVXPY) to get fig8")
+else:
+    fig, ax = plt.subplots(1, 2, figsize=(WIDTH, 2.8))
+    styles = [("hidden_rule", "o", C_QUANTUM, "hidden rule, $a = 1$"),
+              ("k_field", "D", C_CLASSICAL, "$k$-field family, $a = k$"),
+              ("hidden_corner", "s", C_COUNTER, "hidden corner, $a = 1$"),
+              ("ordered_search", "^", C_BOUND, "ordered search"),
+              ("random", "x", C_NEUTRAL, "random families")]
+    lo, hi = 1.3, 4.2
+    ax[0].plot([lo, hi], [lo, hi], "-", color=GRID, lw=1.2, zorder=0)
+    for fam, mk, col, lab in styles:
+        sub = [r for r in adv_rows if r["family"] == fam]
+        kw = dict(linewidths=0.9) if mk == "x" else dict(linewidths=0.4, edgecolors=SURFACE)
+        ax[0].scatter([float(r["prop1_bound"]) for r in sub], [float(r["adv_numeric"]) for r in sub],
+                      marker=mk, s=16 if mk != "x" else 20, color=col, label=lab, zorder=3, **kw)
+    ax[0].set_xlim(lo, hi)
+    ax[0].set_ylim(lo, hi)
+    ax[0].set_xlabel("$(n-1)/\\sqrt{a(n-a)}$ (Proposition 1)")
+    ax[0].set_ylabel("adversary value, computed")
+    ax[0].set_title("(a) computed adversary value", loc="left")
+    ax[0].legend(loc="lower right", fontsize=5.6, handletextpad=0.3, borderaxespad=0.3, framealpha=1.0)
+    kr = [r for r in alg_rows if r["task"] == "k_field"]
+    ks = [int(r["k"]) for r in kr]
+    ax[1].plot(ks, [int(r["classical_worst"]) for r in kr], "o-", color=C_CLASSICAL, label="classical group search, worst case")
+    ax[1].plot(ks, [float(r["classical_lower_prop1b"]) for r in kr], ":", color=C_CLASSICAL, label="classical lower bound $(n-1)/k$")
+    ax[1].plot(ks, [int(r["quantum_calls"]) for r in kr], "s-", color=C_QUANTUM, label="Grover over groups + binary search")
+    ax[1].plot(ks, [float(r["quantum_lower_adv"]) / 2 for r in kr], ":", color=C_QUANTUM, label="quantum lower bound $\\mathrm{ADV}/2$ (error $\\to 0$)")
+    ax[1].set_xscale("log", base=2)
+    ax[1].set_yscale("log", base=2)
+    ax[1].set_ylim(2 ** 0.3, 2 ** 12.5)
+    ax[1].set_xlabel("fields per header $k$ (separation number $a = k$)")
+    ax[1].set_ylabel("queries")
+    ax[1].set_title("(b) $k$-field family, $n = 256$", loc="left")
+    ax[1].legend(loc="upper right", fontsize=5.6, handletextpad=0.3, borderaxespad=0.3, framealpha=1.0)
+    fig.tight_layout(w_pad=1.6)
+    save(fig, "fig8_Q8_adversary")
+

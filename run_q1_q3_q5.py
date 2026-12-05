@@ -36,10 +36,15 @@ def run_q1(results):
 
 
 def run_q3(results):
-    """Classical binary search vs. the best known exact quantum ordered search
-    (4 log_605 W ~ 0.433 log2 W queries per boundary; exact, so m instances compose
-    without error amplification) vs. the adversary/direct-sum lower bound with error 1/3:
-    (1 - 2 sqrt(eps(1-eps))) * m * (ln W - 1)/pi  (Spalek-Szegedy normalisation of the adversary bound)."""
+    """Classical binary search vs. exact quantum ordered search vs. the lower bound of Theorem 5.
+
+    best explicit exact quantum algorithm: 5 queries for 7265 elements (Carolan, Childs, Kovacs-Deak and
+        Schaeffer, ACM TQC 2026), applied recursively: 5 log_7265 W ~ 0.390 log2 W queries per boundary;
+        exact, so m instances compose without error amplification;
+    leading-order optimum: (1/pi) ln W per boundary (Carolan and Childs, arXiv:2609.34293, an asymptotic
+        statement with an o(log W) term, reported for comparison only);
+    lower bound of Theorem 5 with error 1/3: (1 - 2 sqrt(eps(1-eps))) * m * (ln W - 1)/pi, i.e. the factor
+        (1 - 2 sqrt(eps(1-eps)))/2 of the adversary bound times ADV(OS_W^(m)) >= (2m/pi)(H_W - 1) >= (2m/pi)(ln W - 1)."""
     rows = []
     eps = 1.0 / 3.0
     pref = 1 - 2 * math.sqrt(eps * (1 - eps))
@@ -48,10 +53,12 @@ def run_q3(results):
         for m in [4, 16, 64, 256, 1024]:
             classical = m * log2W
             q_lower = pref * m * (math.log(W) - 1) / math.pi
-            q_best = 4.0 * math.log(W, 605) * m
+            q_best = 5.0 * math.log(W, 7265) * m
+            q_lead = m * math.log(W) / math.pi
             rows.append({"W": W, "log2W": log2W, "m": m,
                          "classical_binsearch": classical,
                          "quantum_best_known": q_best,
+                         "quantum_leading_order": q_lead,
                          "quantum_lower_bound": q_lower,
                          "ratio_classical_over_best_quantum": classical / q_best})
     write_csv(results / "Q3_structure.csv", rows)
